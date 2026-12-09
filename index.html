@@ -1,199 +1,66 @@
-<!DOCTYPE html>
+DOCTYPE html>
 <html lang="en">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Two Cents Network | Santa Radar Engine</title>
-    <!-- PURITY CONSTRAINT: ZERO PERSONAL TRACKING OR ATTENTION HARVESTING CODES -->
+    <title>Two Cents Network</title>
+    <script src="https://mapbox.com"></script>
+    <link href="https://mapbox.com" rel="stylesheet" />
     <style>
-        :root {
-            --bg-bedrock: #0a0c10;
-            --glass-panel: #161b22;
-            --accent-magic: #00ffcc;
-            --text-plumb: #f0f6fc;
-            --border-level: #30363d;
-        }
-        body {
-            background-color: var(--bg-bedrock);
-            color: var(--text-plumb);
-            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif;
-            margin: 0;
-            padding: 20px;
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-        }
-        .dashboard-container {
-            width: 100%;
-            max-width: 600px;
-            background: var(--glass-panel);
-            border: 1px solid var(--border-level);
-            border-radius: 8px;
-            padding: 20px;
-            box-shadow: 0 4px 12px rgba(0,0,0,0.5);
-        }
-        .header-matrix {
-            border-bottom: 1px solid var(--border-level);
-            padding-bottom: 15px;
-            margin-bottom: 20px;
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-        }
-        .header-title {
-            font-size: 1.2rem;
-            font-weight: 600;
-            letter-spacing: 0.5px;
-        }
-        .registry-tag {
-            font-family: monospace;
-            background: #21262d;
-            padding: 4px 8px;
-            border-radius: 4px;
-            color: var(--accent-magic);
-            font-size: 0.85rem;
-        }
-        .map-viewport-mock {
-            width: 100%;
-            height: 300px;
-            background: #0d1117;
-            border: 1px dashed var(--border-level);
-            border-radius: 6px;
-            display: flex;
-            flex-direction: column;
-            justify-content: center;
-            align-items: center;
-            margin-bottom: 20px;
-            position: relative;
-            overflow: hidden;
-        }
-        .radar-sweep {
-            position: absolute;
-            width: 200%;
-            height: 200%;
-            background: conic-gradient(from 0deg, rgba(0,255,204,0.15) 0deg, transparent 90deg);
-            animation: sweep 4s linear infinite;
-        }
-        .radar-sweep.paused { animation-play-state: paused; }
-        .magic-token {
-            width: 12px;
-            height: 12px;
-            background: var(--accent-magic);
-            border-radius: 50%;
-            box-shadow: 0 0 10px var(--accent-magic);
-            z-index: 2;
-            transition: background 0.2s, box-shadow 0.2s, transform 0.2s;
-        }
-        .magic-token.sunshine {
-            background: #ffd866;
-            box-shadow: 0 0 18px #ffd866;
-            transform: scale(1.4);
-        }
-        .magic-token.shade {
-            background: #a58cff;
-            box-shadow: 0 0 18px #a58cff;
-            transform: scale(0.85);
-        }
-        .token-label {
-            font-family: monospace;
-            font-size: 0.8rem;
-            margin-top: 8px;
-            color: #8b949e;
-            z-index: 2;
-        }
-        .interface-controls {
-            display: grid;
-            grid-template-columns: 1fr 1fr;
-            gap: 12px;
-        }
-        .btn-utility {
-            background: #21262d;
-            color: var(--text-plumb);
-            border: 1px solid var(--border-level);
-            padding: 12px;
-            border-radius: 6px;
-            font-weight: 500;
-            cursor: pointer;
-            text-align: center;
-            transition: background 0.2s;
-        }
-        .btn-utility:hover {
-            background: #30363d;
-            border-color: #8b949e;
-        }
-        .btn-magic {
-            grid-column: span 2;
-            background: rgba(0,255,204,0.1);
-            border-color: var(--accent-magic);
-            color: var(--accent-magic);
-        }
-        .btn-magic:hover {
-            background: rgba(0,255,204,0.2);
-        }
-        .status-line {
-            min-height: 1.2em;
-            margin: 0 0 12px;
-            text-align: center;
-            font-family: monospace;
-            color: var(--accent-magic);
-        }
-        @keyframes sweep {
-            from { transform: rotate(0deg); }
-            to { transform: rotate(360deg); }
-        }
+        body { margin: 0; padding: 0; background: #111; font-family: monospace; color: #00ff00; overflow: hidden; }
+        #map { position: absolute; top: 0; bottom: 0; width: 100%; z-index: 1; }
+        .control-panel { position: absolute; top: 20px; left: 20px; z-index: 10; background: rgba(0,0,0,0.9); padding: 20px; border: 2px solid #00ff00; border-radius: 4px; box-shadow: 0 0 15px rgba(0,255,0,0.2); width: 260px; }
+        h1 { font-size: 1.1rem; margin: 0 0 10px 0; text-transform: uppercase; letter-spacing: 1px; border-bottom: 1px solid #00ff00; padding-bottom: 5px; }
+        .status { font-size: 0.8rem; line-height: 1.5; margin-bottom: 15px; }
+        .btn { display: block; width: 100%; background: #222; text-align: center; color: #00ff00; border: 1px solid #00ff00; padding: 10px 0; text-decoration: none; cursor: pointer; text-transform: uppercase; font-weight: bold; font-size: 0.8rem; box-sizing: border-box; }
+        .btn:hover { background: #00ff00; color: #000; box-shadow: 0 0 10px #00ff00; }
     </style>
 </head>
 <body>
-    <div class="dashboard-container">
-        <div class="header-matrix">
-            <div class="header-title">✨ TWO CENTS GRID OVERLAY</div>
-            <div class="registry-tag">REGISTRY: 082770</div>
-        </div>
 
-        <!-- ANONYMOUS MAPPING INTERFACE VIEWPORT -->
-        <div class="map-viewport-mock">
-            <div class="radar-sweep"></div>
-            <div class="magic-token"></div>
-            <div class="token-label" id="coordinateLabel">📍 LAT/LON COORDINATE TILE READY</div>
-        </div>
-
-        <div class="status-line" id="statusLine" role="status" aria-live="polite">RADAR STANDBY</div>
-
-        <!-- 3-SECOND ACTION FRICTIONLESS BUTTONS -->
-        <div class="interface-controls">
-            <button class="btn-utility btn-magic" id="radarButton" type="button">🛰️ INITIALIZE SLEIGH RADAR ECHO</button>
-            <button class="btn-utility" id="sunshineButton" type="button">☀️ DROP SUNSHINE</button>
-            <button class="btn-utility" id="shadeButton" type="button">👥 MARK SHADE</button>
-        </div>
+<div class="control-panel">
+    <h1>Two Cents Network</h1>
+    <div class="status">
+        <strong>REGISTRY:</strong> 082770<br>
+        <strong>GRID:</strong> San Jose Corridor<br>
+        <strong>STATUS:</strong> Operational / Plumb<br>
+        <strong>LEDGER:</strong> P2P Open-Source
     </div>
+    <button class="btn" onclick="locateUser()">Calibrate Tracker</button>
+</div>
 
-    <script>
-        const statusLine = document.getElementById('statusLine');
-        const coordinateLabel = document.getElementById('coordinateLabel');
-        const token = document.querySelector('.magic-token');
-        const sweep = document.querySelector('.radar-sweep');
+<div id="map"></div>
 
-        document.getElementById('radarButton').addEventListener('click', () => {
-            sweep.classList.toggle('paused');
-            const active = !sweep.classList.contains('paused');
-            statusLine.textContent = active ? 'SLEIGH RADAR ECHO ACTIVE' : 'SLEIGH RADAR ECHO PAUSED';
-            coordinateLabel.textContent = active
-                ? '📍 LAT/LON COORDINATE TILE LOCKED'
-                : '📍 RADAR SWEEP PAUSED';
-            token.className = 'magic-token';
-        });
+<script>
+    mapboxgl.accessToken = 'pk.eyJ1IjoibWVqMDgyNzcwIiwiYSI6ImNsd3ZpZHZ3cjAxbG8ya3Bkd3VwMXM2YTMifQ.vGgM2vV6V-rI2_nOQ_pLwQ';
+    
+    const map = new mapboxgl.Map({
+        container: 'map',
+        style: 'mapbox://styles/mapbox/dark-v11',
+        center: [-121.8949, 37.3394],
+        zoom: 11,
+        pitch: 45
+    });
 
-        document.getElementById('sunshineButton').addEventListener('click', () => {
-            token.className = 'magic-token sunshine';
-            statusLine.textContent = 'SUNSHINE DROPPED';
-            coordinateLabel.textContent = '☀️ SUNNY TILE MARKED';
-        });
+    function locateUser() {
+        if (navigator.geolocation) {
+            navigator.geolocation.getCurrentPosition((position) => {
+                const lng = position.coords.longitude;
+                const lat = position.coords.latitude;
+                
+                map.flyTo({ center: [lng, lat], zoom: 14, essential: true });
+                
+                new mapboxgl.Marker({ color: '#00ff00' })
+                    .setLngLat([lng, lat])
+                    .addTo(map);
+            }, () => {
+                alert("Geospatial alignment failed. Check device location permissions.");
+            });
+        } else {
+            alert("Device browser blocking telemetry integration.");
+        }
+    }
+</script>
 
-        document.getElementById('shadeButton').addEventListener('click', () => {
-            token.className = 'magic-token shade';
-            statusLine.textContent = 'SHADE MARKED';
-            coordinateLabel.textContent = '👥 SHADED TILE MARKED';
-        });
-    </script>
 </body>
 </html>
