@@ -74,6 +74,7 @@
             background: conic-gradient(from 0deg, rgba(0,255,204,0.15) 0deg, transparent 90deg);
             animation: sweep 4s linear infinite;
         }
+        .radar-sweep.paused { animation-play-state: paused; }
         .magic-token {
             width: 12px;
             height: 12px;
@@ -81,6 +82,17 @@
             border-radius: 50%;
             box-shadow: 0 0 10px var(--accent-magic);
             z-index: 2;
+            transition: background 0.2s, box-shadow 0.2s, transform 0.2s;
+        }
+        .magic-token.sunshine {
+            background: #ffd866;
+            box-shadow: 0 0 18px #ffd866;
+            transform: scale(1.4);
+        }
+        .magic-token.shade {
+            background: #a58cff;
+            box-shadow: 0 0 18px #a58cff;
+            transform: scale(0.85);
         }
         .token-label {
             font-family: monospace;
@@ -118,6 +130,13 @@
         .btn-magic:hover {
             background: rgba(0,255,204,0.2);
         }
+        .status-line {
+            min-height: 1.2em;
+            margin: 0 0 12px;
+            text-align: center;
+            font-family: monospace;
+            color: var(--accent-magic);
+        }
         @keyframes sweep {
             from { transform: rotate(0deg); }
             to { transform: rotate(360deg); }
@@ -130,20 +149,51 @@
             <div class="header-title">✨ TWO CENTS GRID OVERLAY</div>
             <div class="registry-tag">REGISTRY: 082770</div>
         </div>
-        
+
         <!-- ANONYMOUS MAPPING INTERFACE VIEWPORT -->
         <div class="map-viewport-mock">
             <div class="radar-sweep"></div>
             <div class="magic-token"></div>
-            <div class="token-label">📍 LAT/LON COORDINATE TILE LOCKED</div>
+            <div class="token-label" id="coordinateLabel">📍 LAT/LON COORDINATE TILE READY</div>
         </div>
+
+        <div class="status-line" id="statusLine" role="status" aria-live="polite">RADAR STANDBY</div>
 
         <!-- 3-SECOND ACTION FRICTIONLESS BUTTONS -->
         <div class="interface-controls">
-            <button class="btn-utility btn-magic">🛰️ INITIALIZE SLEIGH RADAR ECHO</button>
-            <button class="btn-utility">☀️ DROP SUNSHINE</button>
-            <button class="btn-utility">👥 MARK SHADE</button>
+            <button class="btn-utility btn-magic" id="radarButton" type="button">🛰️ INITIALIZE SLEIGH RADAR ECHO</button>
+            <button class="btn-utility" id="sunshineButton" type="button">☀️ DROP SUNSHINE</button>
+            <button class="btn-utility" id="shadeButton" type="button">👥 MARK SHADE</button>
         </div>
     </div>
+
+    <script>
+        const statusLine = document.getElementById('statusLine');
+        const coordinateLabel = document.getElementById('coordinateLabel');
+        const token = document.querySelector('.magic-token');
+        const sweep = document.querySelector('.radar-sweep');
+
+        document.getElementById('radarButton').addEventListener('click', () => {
+            sweep.classList.toggle('paused');
+            const active = !sweep.classList.contains('paused');
+            statusLine.textContent = active ? 'SLEIGH RADAR ECHO ACTIVE' : 'SLEIGH RADAR ECHO PAUSED';
+            coordinateLabel.textContent = active
+                ? '📍 LAT/LON COORDINATE TILE LOCKED'
+                : '📍 RADAR SWEEP PAUSED';
+            token.className = 'magic-token';
+        });
+
+        document.getElementById('sunshineButton').addEventListener('click', () => {
+            token.className = 'magic-token sunshine';
+            statusLine.textContent = 'SUNSHINE DROPPED';
+            coordinateLabel.textContent = '☀️ SUNNY TILE MARKED';
+        });
+
+        document.getElementById('shadeButton').addEventListener('click', () => {
+            token.className = 'magic-token shade';
+            statusLine.textContent = 'SHADE MARKED';
+            coordinateLabel.textContent = '👥 SHADED TILE MARKED';
+        });
+    </script>
 </body>
 </html>
