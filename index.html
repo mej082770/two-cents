@@ -9,7 +9,7 @@ DOCTYPE html>
     <style>
         body { margin: 0; padding: 0; background: #111; font-family: monospace; color: #00ff00; overflow: hidden; }
         #map { position: absolute; top: 0; bottom: 0; width: 100%; z-index: 1; }
-        .control-panel { position: absolute; top: 20px; left: 20px; z-index: 10; background: rgba(0,0,0,0.9); padding: 20px; border: 2px solid #00ff00; border-radius: 4px; box-shadow: 0 0 15px rgba(0,255,0,0.2); width: 260px; }
+        .control-panel { position: absolute; top: 20px; left: 20px; z-index: 10; background: rgba(0,0,0,0.9); padding: 20px; border: 2px solid #00ff00; border-radius: 4px; box-shadow: 0 0 15px rgba(0,255,0,0.2); width: 240px; }
         h1 { font-size: 1.1rem; margin: 0 0 10px 0; text-transform: uppercase; letter-spacing: 1px; border-bottom: 1px solid #00ff00; padding-bottom: 5px; }
         .status { font-size: 0.8rem; line-height: 1.5; margin-bottom: 15px; }
         .btn { display: block; width: 100%; background: #222; text-align: center; color: #00ff00; border: 1px solid #00ff00; padding: 10px 0; text-decoration: none; cursor: pointer; text-transform: uppercase; font-weight: bold; font-size: 0.8rem; box-sizing: border-box; }
@@ -17,7 +17,6 @@ DOCTYPE html>
     </style>
 </head>
 <body>
-
 <div class="control-panel">
     <h1>Two Cents Network</h1>
     <div class="status">
@@ -28,12 +27,9 @@ DOCTYPE html>
     </div>
     <button class="btn" onclick="locateUser()">Calibrate Tracker</button>
 </div>
-
 <div id="map"></div>
-
 <script>
     mapboxgl.accessToken = 'pk.eyJ1IjoibWVqMDgyNzcwIiwiYSI6ImNsd3ZpZHZ3cjAxbG8ya3Bkd3VwMXM2YTMifQ.vGgM2vV6V-rI2_nOQ_pLwQ';
-    
     const map = new mapboxgl.Map({
         container: 'map',
         style: 'mapbox://styles/mapbox/dark-v11',
@@ -41,26 +37,16 @@ DOCTYPE html>
         zoom: 11,
         pitch: 45
     });
-
     function locateUser() {
         if (navigator.geolocation) {
             navigator.geolocation.getCurrentPosition((position) => {
                 const lng = position.coords.longitude;
                 const lat = position.coords.latitude;
-                
                 map.flyTo({ center: [lng, lat], zoom: 14, essential: true });
-                
-                new mapboxgl.Marker({ color: '#00ff00' })
-                    .setLngLat([lng, lat])
-                    .addTo(map);
-            }, () => {
-                alert("Geospatial alignment failed. Check device location permissions.");
-            });
-        } else {
-            alert("Device browser blocking telemetry integration.");
-        }
+                new mapboxgl.Marker({ color: '#00ff00' }).setLngLat([lng, lat]).addTo(map);
+            }, () => { alert("Geospatial alignment failed. Check device location permissions."); });
+        } else { alert("Device browser blocking telemetry integration."); }
     }
 </script>
-
 </body>
 </html>
